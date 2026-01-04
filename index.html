@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日快乐 - 世界级专属互动贺卡</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 闪烁的满天繁星背景 */
+        .stars-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: radial-gradient(ellipse at center, #0a0a2a 0%, #000010 70%, #000000 100%);
+            overflow: hidden;
+        }
+
+        /* 星星基础样式 */
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* 小星星 */
+        .star-small {
+            width: 1px;
+            height: 1px;
+            box-shadow: 0 0 2px 1px rgba(255, 255, 255, 0.8);
+            animation: twinkle-small 3s infinite alternate;
+        }
+
+        /* 中星星 */
+        .star-medium {
+            width: 2px;
+            height: 2px;
+            box-shadow: 0 0 4px 2px rgba(255, 255, 255, 0.9);
+            animation: twinkle-medium 4s infinite alternate;
+        }
+
+        /* 大星星 */
+        .star-large {
+            width: 3px;
+            height: 3px;
+            box-shadow: 0 0 6px 3px rgba(255, 255, 255, 0.9);
+            animation: twinkle-large 5s infinite alternate;
+        }
+
+        /* 超大星星 */
+        .star-xlarge {
+            width: 4px;
+            height: 4px;
+            box-shadow: 0 0 8px 4px rgba(255, 255, 255, 0.9);
+            animation: twinkle-xlarge 6s infinite alternate;
+        }
+
+        /* 彩色星星 */
+        .star-color {
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            animation: twinkle-color 5s infinite alternate;
+        }
+
+        /* 闪烁动画 */
+        @keyframes twinkle-small {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        @keyframes twinkle-medium {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        @keyframes twinkle-large {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.4); }
+        }
+
+        @keyframes twinkle-xlarge {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        @keyframes twinkle-color {
+            0% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+            100% { opacity: 0.2; transform: scale(1); }
+        }
+
+        /* 星云效果 */
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.1;
+            animation: nebulaFloat 30s infinite alternate ease-in-out;
+        }
+
+        .nebula-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(102, 0, 255, 0.3) 0%, rgba(102, 0, 255, 0) 70%);
+            top: 10%;
+            left: 10%;
+        }
+
+        .nebula-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 204, 255, 0.2) 0%, rgba(0, 204, 255, 0) 70%);
+            bottom: 10%;
+            right: 10%;
+        }
+
+        .nebula-3 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 0, 102, 0.2) 0%, rgba(255, 0, 102, 0) 70%);
+            top: 60%;
+            left: 70%;
+        }
+
+        @keyframes nebulaFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 30px) scale(1.1); }
+        }
+
+        /* 页面容器 */
+        .page-container {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 页面通用样式 */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 10;
+            padding: 20px;
+        }
+
+        /* 第一页：祝福页 */
+        .page1 {
+            transform: translateX(0);
+        }
+
+        .page1.hide {
+            transform: translateX(-100%);
+        }
+
+        /* 第二页：蛋糕展示页 */
+        .page2 {
+            transform: translateX(100%);
+        }
+
+        .page2.show {
+            transform: translateX(0);
+        }
+
+        /* 贺卡主体 */
+        .birthday-card {
+            width: 90%;
+            max-width: 700px;
+            background: rgba(0, 0, 20, 0.4);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6),
+                        0 0 0 1px rgba(255, 255, 255, 0.1),
+                        inset 0 0 20px rgba(255, 255, 255, 0.05);
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            animation: cardEntrance 1.5s ease-out;
+            overflow: hidden;
+        }
+
+        .birthday-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.05) 50%,
+                transparent 70%);
+            z-index: 1;
+            animation: shine 3s infinite;
+        }
+
+        @keyframes cardEntrance {
+            0% { opacity: 0; transform: translateY(50px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* 标题样式 */
+        .birthday-title {
+            font-size: 4rem;
+            color: #fff;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.8),
+                         0 0 40px rgba(255, 107, 107, 0.6),
+                         0 0 60px rgba(255, 107, 107, 0.4);
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4d96ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientText 8s ease infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes gradientText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 祝福语样式 - 添加称呼样式 */
+        .birthday-wish {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.8;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            padding: 0 20px;
+        }
+
+        /* 称呼样式 */
+        .name-call {
+            color: #ffd93d;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 217, 61, 0.8);
+            font-family: '楷体', 'STKaiti', serif;
+            font-size: 1.5rem;
+            margin-right: 8px;
+            display: inline-block;
+            animation: namePulse 3s infinite;
+        }
+
+        @keyframes namePulse {
+            0%, 100% {
+                transform: scale(1);
+                text-shadow: 0 0 10px rgba(255, 217, 61, 0.8);
+            }
+            50% {
+                transform: scale(1.05);
+                text-shadow: 0 0 15px rgba(255, 217, 61, 1);
+            }
+        }
+
+        /* 金色发光行楷署名 */
+        .golden-signature {
+            font-size: 1.8rem;
+            color: #FFD700;
+            font-weight: bold;
+            margin: 40px 0 30px;
+            padding: 18px 35px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.08));
+            border-radius: 20px;
+            display: inline-block;
+            position: relative;
+            z-index: 2;
+            text-shadow:
+                0 0 10px rgba(255, 215, 0, 0.8),
+                0 0 20px rgba(255, 215, 0, 0.6),
+                0 0 30px rgba(255, 215, 0, 0.4);
+            box-shadow:
+                0 5px 20px rgba(255, 215, 0, 0.25),
+                0 0 0 1px rgba(255, 215, 0, 0.1),
+                inset 0 0 10px rgba(255, 215, 0, 0.1);
+            font-family: 'STXingkai', '华文行楷', '楷体', 'STKaiti', serif;
+            letter-spacing: 2px;
+            animation: goldenPulse 4s ease-in-out infinite;
+            transform-origin: center;
+            overflow: hidden;
+        }
+
+        /* 金色署名脉冲动画 */
+        @keyframes goldenPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow:
+                    0 5px 20px rgba(255, 215, 0, 0.25),
+                    0 0 0 1px rgba(255, 215, 0, 0.1),
+                    inset 0 0 10px rgba(255, 215, 0, 0.1);
+                text-shadow:
+                    0 0 10px rgba(255, 215, 0, 0.8),
+                    0 0 20px rgba(255, 215, 0, 0.6),
+                    0 0 30px rgba(255, 215, 0, 0.4);
+            }
+            50% {
+                transform: scale(1.03);
+                box-shadow:
+                    0 8px 30px rgba(255, 215, 0, 0.35),
+                    0 0 0 1px rgba(255, 215, 0, 0.2),
+                    inset 0 0 15px rgba(255, 215, 0, 0.15);
+                text-shadow:
+                    0 0 15px rgba(255, 215, 0, 0.9),
+                    0 0 25px rgba(255, 215, 0, 0.7),
+                    0 0 35px rgba(255, 215, 0, 0.5);
+            }
+        }
+
+        /* 金色署名装饰效果 */
+        .golden-signature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 215, 0, 0.2) 50%,
+                transparent 100%);
+            z-index: -1;
+            animation: goldenShine 6s ease-in-out infinite;
+        }
+
+        @keyframes goldenShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* 按钮容器 */
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            z-index: 2;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        /* 按钮样式 */
+        .birthday-btn {
+            padding: 15px 40px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4),
+                        0 0 0 1px rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .birthday-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff8e53, #ff6b6b);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .birthday-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6),
+                        0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .birthday-btn:hover::before {
+            opacity: 1;
+        }
+
+        .birthday-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* 音乐控制按钮 */
+        .music-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .music-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* 第二页：蛋糕容器 */
+        .cake-container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .cake-title {
+            font-size: 3.5rem;
+            color: #fff;
+            margin-bottom: 50px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8); }
+        }
+
+        /* 蛋糕区域 */
+        .cake-area {
+            position: relative;
+            width: 400px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        /* 蛋糕样式 */
+        .cartoon-cake {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 350px;
+            height: 300px;
+            transform-style: preserve-3d;
+            animation: cakeFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes cakeFloat {
+            0% { transform: translateX(-50%) translateY(0px) rotateX(10deg) rotateZ(0deg); }
+            50% { transform: translateX(-50%) translateY(-20px) rotateX(-10deg) rotateZ(2deg); }
+            100% { transform: translateX(-50%) translateY(0px) rotateX(10deg) rotateZ(0deg); }
+        }
+
+        /* 蛋糕底座 */
+        .cake-base {
+            position: absolute;
+            bottom: -15px;
+            left: 20px;
+            width: 310px;
+            height: 20px;
+            background: linear-gradient(135deg, #e0c9a6, #d4b88a);
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: -1;
+        }
+
+        /* 蛋糕各层 */
+        .cake-layer1, .cake-layer2, .cake-layer3 {
+            position: absolute;
+            border-radius: 15px 15px 0 0;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.2),
+                        0 3px 0 rgba(255,255,255,0.1) inset;
+        }
+
+        .cake-layer1 {
+            bottom: 0;
+            left: 25px;
+            width: 300px;
+            height: 90px;
+            background: linear-gradient(135deg, #e17055, #d63031);
+        }
+
+        .cake-layer2 {
+            bottom: 80px;
+            left: 50px;
+            width: 250px;
+            height: 80px;
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+        }
+
+        .cake-layer3 {
+            bottom: 150px;
+            left: 75px;
+            width: 200px;
+            height: 70px;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+        }
+
+        /* 蛋糕装饰条纹 */
+        .cake-layer1::after, .cake-layer2::after, .cake-layer3::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 25px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .cake-layer1::after {
+            background: linear-gradient(90deg, #fff9c4 0, #fff9c4 12px, #e17055 12px, #e17055 24px);
+            background-size: 24px 100%;
+        }
+
+        .cake-layer2::after {
+            height: 20px;
+            background: linear-gradient(90deg, #fff9c4 0, #fff9c4 10px, #fd79a8 10px, #fd79a8 20px);
+            background-size: 20px 100%;
+        }
+
+        .cake-layer3::after {
+            height: 18px;
+            background: linear-gradient(90deg, #fff9c4 0, #fff9c4 8px, #74b9ff 8px, #74b9ff 16px);
+            background-size: 16px 100%;
+        }
+
+        /* 糖霜 */
+        .cake-frosting {
+            position: absolute;
+            bottom: 210px;
+            left: 100px;
+            width: 150px;
+            height: 30px;
+            background: linear-gradient(135deg, #fff9c4, #ffeaa7);
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2),
+                        0 -2px 5px rgba(255,255,255,0.5) inset;
+            z-index: 5;
+        }
+
+        /* 蜡烛 */
+        .candle {
+            position: absolute;
+            width: 12px;
+            height: 35px;
+            background: linear-gradient(90deg, #ffeaa7, #fab1a0, #ffeaa7);
+            border-radius: 8px 8px 0 0;
+            box-shadow: inset 0 -3px 5px rgba(0,0,0,0.1),
+                        0 2px 5px rgba(0,0,0,0.1);
+            z-index: 6;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .candle::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #fda7df, #e84393);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* 烛光 */
+        .flame {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 28px;
+            background: radial-gradient(circle, #fff 0%, #fff9c4 20%, #ffeb3b 40%, #ff9800 70%, #e64a19 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.9),
+                        0 0 30px rgba(255, 87, 34, 0.6),
+                        0 0 5px rgba(255, 235, 59, 0.8) inset;
+            animation: flameFlicker 0.6s ease-in-out infinite alternate;
+            z-index: 7;
+        }
+
+        .candle.blown .flame {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+        }
+
+        /* 交互按钮 */
+        .interaction-buttons {
+            margin-top: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* 粒子效果 - 优化为星空烟花效果 */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* 烟花效果 - 优化为星空烟花 */
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+            z-index: 100;
+        }
+
+        /* 星空烟花爆炸效果 */
+        .star-burst {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            box-shadow: 0 0 20px currentColor;
+            animation: starBurst 1.5s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes starBurst {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                width: 100px;
+                height: 100px;
+                opacity: 0;
+                transform: scale(1.5);
+            }
+        }
+
+        /* 消息提示 */
+        .message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+
+        /* 祝福计数 */
+        .wish-counter {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .birthday-title {
+                font-size: 2.8rem;
+            }
+            .cake-title {
+                font-size: 2.5rem;
+            }
+            .birthday-wish {
+                font-size: 1.2rem;
+            }
+            .name-call {
+                font-size: 1.3rem;
+            }
+            .golden-signature {
+                font-size: 1.5rem;
+                padding: 15px 25px;
+                margin: 30px 0 25px;
+            }
+            .birthday-card {
+                padding: 30px 20px;
+            }
+            .cake-area {
+                width: 100%;
+                height: 280px;
+            }
+            .cartoon-cake {
+                width: 280px;
+                height: 250px;
+            }
+            .cake-base {
+                width: 240px;
+                left: 20px;
+            }
+            .cake-layer1 {
+                width: 230px;
+                height: 75px;
+                left: 25px;
+            }
+            .cake-layer2 {
+                width: 190px;
+                height: 65px;
+                left: 45px;
+                bottom: 65px;
+            }
+            .cake-layer3 {
+                width: 150px;
+                height: 55px;
+                left: 65px;
+                bottom: 120px;
+            }
+            .cake-frosting {
+                width: 110px;
+                height: 25px;
+                left: 85px;
+                bottom: 170px;
+            }
+            .button-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .interaction-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 闪烁的满天繁星背景 -->
+    <div class="stars-background" id="stars"></div>
+
+    <!-- 星云效果 -->
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+
+    <!-- 音乐控制 -->
+    <div class="music-btn" id="musicBtn">
+        <i class="fas fa-music"></i>
+    </div>
+
+    <!-- 祝福计数 -->
+    <div class="wish-counter" id="wishCounter">
+        <i class="fas fa-heart"></i> 祝福值: <span id="wishCount">0</span>
+    </div>
+
+    <!-- 消息提示 -->
+    <div class="message" id="message"></div>
+
+    <!-- 页面容器 -->
+    <div class="page-container">
+        <!-- 第一页：祝福页 -->
+        <div class="page page1" id="page1">
+            <div class="birthday-card">
+                <h1 class="birthday-title" id="dynamicTitle">生日快乐！</h1>
+                <p class="birthday-wish" id="dynamicWish">
+                    <span class="name-call">冯茜，</span>愿你往后的日子，阳光满路，温暖如初<br>
+                    <span class="name-call">冯茜，</span>眼里有星光，心中有热爱，岁岁常欢愉，年年皆胜意！
+                </p>
+
+                <!-- 金色发光行楷署名 -->
+                <div class="golden-signature">
+                    ——来自廖三金的祝福
+                </div>
+
+                <div class="button-container">
+                    <button class="birthday-btn" id="wishBtn">
+                        <i class="fas fa-cake-candles"></i> 点亮祝福
+                    </button>
+                    <button class="birthday-btn" id="changeWishBtn">
+                        <i class="fas fa-random"></i> 换一句祝福
+                    </button>
+                    <button class="birthday-btn" id="fireworksBtn">
+                        <i class="fas fa-fire"></i> 绽放烟花
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二页：蛋糕展示页 -->
+        <div class="page page2" id="page2">
+            <div class="cake-container">
+                <h2 class="cake-title" id="cakeMessage">许个愿望吧！</h2>
+                <div class="cake-area">
+                    <div class="cartoon-cake">
+                        <!-- 蛋糕底座 -->
+                        <div class="cake-base"></div>
+
+                        <!-- 蛋糕各层 -->
+                        <div class="cake-layer1"></div>
+                        <div class="cake-layer2"></div>
+                        <div class="cake-layer3"></div>
+
+                        <!-- 糖霜 -->
+                        <div class="cake-frosting"></div>
+
+                        <!-- 蜡烛 -->
+                        <div class="candle" style="bottom: 180px; left: 120px; height: 30px;">
+                            <div class="flame"></div>
+                        </div>
+                        <div class="candle" style="bottom: 190px; left: 160px; height: 38px;">
+                            <div class="flame"></div>
+                        </div>
+                        <div class="candle" style="bottom: 185px; left: 200px; height: 35px;">
+                            <div class="flame"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="interaction-buttons">
+                    <button class="birthday-btn" id="blowCandlesBtn">
+                        <i class="fas fa-wind"></i> 吹灭蜡烛
+                    </button>
+                    <button class="birthday-btn" id="relightCandlesBtn">
+                        <i class="fas fa-fire"></i> 重新点燃
+                    </button>
+                    <button class="birthday-btn" id="backBtn">
+                        <i class="fas fa-arrow-left"></i> 返回祝福
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="bgMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-birthday-to-you-443.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ==================== 初始化变量 ====================
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const wishBtn = document.getElementById('wishBtn');
+        const changeWishBtn = document.getElementById('changeWishBtn');
+        const fireworksBtn = document.getElementById('fireworksBtn');
+        const blowCandlesBtn = document.getElementById('blowCandlesBtn');
+        const relightCandlesBtn = document.getElementById('relightCandlesBtn');
+        const backBtn = document.getElementById('backBtn');
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const stars = document.getElementById('stars');
+        const message = document.getElementById('message');
+        const wishCountElement = document.getElementById('wishCount');
+        const cakeMessage = document.getElementById('cakeMessage');
+        const dynamicTitle = document.getElementById('dynamicTitle');
+        const dynamicWish = document.getElementById('dynamicWish');
+
+        let wishCount = 0;
+        let musicPlaying = false;
+        let candlesLit = true;
+
+        // ==================== 祝福语库 ====================
+        const wishes = [
+            "冯茜，祝你期末考试每门课都高分通过哈哈！",
+            "冯茜，愿你的生活像彩虹一样绚丽多彩，像阳光一样温暖明媚！",
+            "冯茜，愿你的人生就像不完全非弹性碰撞的解，有无限可能！",
+            "冯茜，年年今日，灯明如昼。愿火不灭，愿人依旧！",
+            "冯茜，只要不失去你的崇高，整个世界都会向你敞开！",
+            "冯茜，愿你的旅途总有流风相伴，每一步都踏向繁花遍野！",
+            "冯茜，祝你变得和我一样聪明哈哈哈！",
+            "冯茜，愿你能够手握日月摘星辰！",
+            "冯茜，祝你巅峰之上，再创巅峰！",
+            "冯茜，氢氦锂铍硼，祝你好前程！",
+            "冯茜，愿你眼里有光，心中有梦，脚下有路，兜里有钱！",
+            "冯茜，愿帝君保佑你，愿你的每个梦都踏实而香甜！",
+        ];
+
+        const titles = [
+            "生日快乐！",
+            "乐快日生！",
+            "Happy Birthday!",
+            "祝你生日快乐！"
+        ];
+
+        // ==================== 初始化函数 ====================
+        function init() {
+            createStars(500); // 创建500颗星星
+            updateWishCount();
+            showMessage("欢迎来到你的专属生日贺卡！", 3000);
+
+            // 尝试自动播放音乐（需要用户交互后）
+            bgMusic.volume = 0.5;
+        }
+
+        // ==================== 创建满天繁星 ====================
+        function createStars(count) {
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+
+                // 随机选择星星大小类别
+                const starTypes = ['star-small', 'star-medium', 'star-large', 'star-xlarge'];
+                const starType = starTypes[Math.floor(Math.random() * starTypes.length)];
+                star.classList.add('star', starType);
+
+                // 随机位置
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+
+                // 随机动画延迟，使闪烁不同步
+                star.style.animationDelay = `${Math.random() * 5}s`;
+
+                // 随机动画时长
+                const duration = 2 + Math.random() * 4;
+                star.style.animationDuration = `${duration}s`;
+
+                // 10%的星星为彩色
+                if (Math.random() < 0.1) {
+                    star.classList.add('star-color');
+                    const colors = ['#ff6b6b', '#ffd93d', '#48dbfb', '#a06cff', '#6bcf7f'];
+                    star.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    star.style.boxShadow = `0 0 4px 2px ${star.style.backgroundColor}`;
+                }
+
+                stars.appendChild(star);
+            }
+        }
+
+        // ==================== 格式化祝福语 ====================
+        // 这个函数将祝福语按行分割，并在每一行前添加"冯茜，"
+        function formatWishWithName(wishText) {
+            // 将祝福语按换行符分割
+            const lines = wishText.split('\n');
+            // 为每一行添加"冯茜，"前缀
+            const formattedLines = lines.map(line => {
+                // 如果行不为空，则添加"冯茜，"
+                if (line.trim()) {
+                    return `<span class="name-call">冯茜，</span>${line}`;
+                }
+                return line;
+            });
+            // 重新组合成HTML
+            return formattedLines.join('<br>');
+        }
+
+        // ==================== 粒子效果 - 优化为星空烟花效果 ====================
+        function createParticles(x, y, count, color) {
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                particle.style.backgroundColor = color || getRandomColor();
+
+                // 随机大小，模拟星星
+                const size = Math.random() * 6 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.borderRadius = '50%';
+
+                // 添加闪烁效果
+                particle.style.animation = `twinkle-small ${Math.random() * 2 + 1}s infinite alternate`;
+
+                // 模拟星星的光芒
+                const glowSize = size * 3;
+                particle.style.boxShadow = `0 0 ${glowSize}px ${size/2}px ${color || getRandomColor()}`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 2;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+
+                document.body.appendChild(particle);
+
+                let opacity = 1;
+                const fadeInterval = setInterval(() => {
+                    opacity -= 0.02;
+                    particle.style.opacity = opacity;
+
+                    x += vx;
+                    y += vy;
+                    particle.style.left = `${x}px`;
+                    particle.style.top = `${y}px`;
+
+                    if (opacity <= 0) {
+                        clearInterval(fadeInterval);
+                        particle.remove();
+                    }
+                }, 30);
+            }
+        }
+
+        // ==================== 星空烟花效果 ====================
+        function createFirework(x, y) {
+            // 创建烟花中心
+            const firework = document.createElement('div');
+            firework.classList.add('firework');
+
+            const colors = ['#ff6b6b', '#ff8e53', '#feca57', '#48dbfb', '#a06cff', '#ff6c8c', '#ffffff', '#ffd93d'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+
+            firework.style.left = `${x}px`;
+            firework.style.top = `${y}px`;
+            firework.style.color = color;
+            firework.style.backgroundColor = color;
+
+            document.body.appendChild(firework);
+
+            // 创建星爆效果
+            const starBurst = document.createElement('div');
+            starBurst.classList.add('star-burst');
+            starBurst.style.left = `${x}px`;
+            starBurst.style.top = `${y}px`;
+            starBurst.style.color = color;
+            document.body.appendChild(starBurst);
+
+            // 爆炸效果 - 创建星星粒子
+            setTimeout(() => {
+                // 爆炸产生更多星星粒子
+                createParticles(x, y, 40, color);
+
+                // 创建多个方向的星射线
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i * 30) * Math.PI / 180;
+                    createStarRay(x, y, angle, color);
+                }
+
+                firework.remove();
+                starBurst.remove();
+
+                // 音效
+                if (musicPlaying) {
+                    const pop = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-balloon-pop-2928.mp3');
+                    pop.volume = 0.3;
+                    pop.play();
+                }
+            }, 500);
+
+            // 上升动画
+            let currentY = y;
+            const riseInterval = setInterval(() => {
+                currentY -= 8;
+                firework.style.top = `${currentY}px`;
+                starBurst.style.top = `${currentY}px`;
+
+                if (currentY < y - 150) {
+                    clearInterval(riseInterval);
+                }
+            }, 20);
+        }
+
+        // ==================== 创建星射线 ====================
+        function createStarRay(x, y, angle, color) {
+            const ray = document.createElement('div');
+            ray.classList.add('particle');
+
+            ray.style.left = `${x}px`;
+            ray.style.top = `${y}px`;
+            ray.style.backgroundColor = color;
+
+            const size = Math.random() * 4 + 2;
+            ray.style.width = `${size}px`;
+            ray.style.height = `${size}px`;
+            ray.style.borderRadius = '50%';
+            ray.style.boxShadow = `0 0 ${size*2}px ${size/2}px ${color}`;
+
+            document.body.appendChild(ray);
+
+            const speed = Math.random() * 6 + 3;
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
+
+            let opacity = 1;
+            const fadeInterval = setInterval(() => {
+                opacity -= 0.03;
+                ray.style.opacity = opacity;
+
+                x += vx;
+                y += vy;
+                ray.style.left = `${x}px`;
+                ray.style.top = `${y}px`;
+
+                if (opacity <= 0) {
+                    clearInterval(fadeInterval);
+                    ray.remove();
+                }
+            }, 30);
+        }
+
+        // ==================== 随机颜色 ====================
+        function getRandomColor() {
+            const colors = ['#ff6b6b', '#ff8e53', '#feca57', '#48dbfb', '#a06cff', '#ff6c8c', '#ffffff', '#ffd93d', '#6bcf7f'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // ==================== 消息提示 ====================
+        function showMessage(text, duration = 3000) {
+            message.textContent = text;
+            message.classList.add('show');
+
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, duration);
+        }
+
+        // ==================== 更新祝福计数 ====================
+        function updateWishCount() {
+            wishCount++;
+            wishCountElement.textContent = wishCount;
+
+            if (wishCount % 10 === 0) {
+                showMessage(`哇！冯茜，你已经收获了${wishCount}个祝福！`, 3000);
+                createSpecialEffect();
+            }
+        }
+
+        // ==================== 特殊效果 ====================
+        function createSpecialEffect() {
+            // 创建更多星空烟花
+            for (let i = 0; i < 7; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight * 0.8;
+                    createFirework(x, y);
+                }, i * 300);
+            }
+
+            // 更新蛋糕消息
+            const specialMessages = [
+                "天天快乐! ",
+                "冯茜，生日快乐 superstar！"
+            ];
+            cakeMessage.textContent = specialMessages[Math.floor(Math.random() * specialMessages.length)];
+
+            setTimeout(() => {
+                cakeMessage.textContent = "许个愿望吧！";
+            }, 3000);
+        }
+
+        // ==================== 事件监听器 ====================
+        // 音乐控制
+        musicBtn.addEventListener('click', function() {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicBtn.innerHTML = '<i class="fas fa-music"></i>';
+                showMessage("音乐已暂停", 2000);
+            } else {
+                bgMusic.play().then(() => {
+                    musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                    showMessage("生日快乐音乐已开启", 2000);
+                }).catch(e => {
+                    showMessage("请点击页面任意位置后重试播放音乐", 3000);
+                });
+            }
+            musicPlaying = !musicPlaying;
+        });
+
+        // 允许音乐播放
+        document.addEventListener('click', function() {
+            if (bgMusic.paused && !musicPlaying) {
+                bgMusic.play().then(() => {
+                    musicPlaying = true;
+                    musicBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                });
+            }
+        }, { once: true });
+
+        // 点亮祝福按钮
+        wishBtn.addEventListener('click', function() {
+            page1.classList.add('hide');
+            page2.classList.add('show');
+
+            updateWishCount();
+
+            // 创建庆祝效果 - 使用星空烟花
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight * 0.7;
+                    createFirework(x, y);
+                }, i * 200);
+            }
+
+            // 播放庆祝音效
+            if (musicPlaying) {
+                const cheer = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-happy-crowd-laugh-464.mp3');
+                cheer.volume = 0.4;
+                cheer.play();
+            }
+
+            showMessage("冯茜，生日快乐！愿所有美好都与你相伴！", 3000);
+        });
+
+        // 更换祝福语
+        changeWishBtn.addEventListener('click', function() {
+            const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+            const randomTitle = titles[Math.floor(Math.random() * titles.length)];
+
+            // 使用HTML格式显示祝福语，保持"冯茜，"的样式
+            dynamicWish.innerHTML = formatWishWithName(randomWish.replace("冯茜，", ""));
+            dynamicTitle.textContent = randomTitle;
+
+            updateWishCount();
+
+            // 创建粒子效果 - 使用星星粒子
+            const rect = changeWishBtn.getBoundingClientRect();
+            createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 25, '#48dbfb');
+
+            showMessage("已为你更换祝福语！", 2000);
+        });
+
+        // 烟花按钮
+        fireworksBtn.addEventListener('click', function() {
+            // 创建多个星空烟花
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight * 0.7 + 100;
+                    createFirework(x, y);
+                }, i * 150);
+            }
+
+            updateWishCount();
+            showMessage("祝你生日快乐！", 3000);
+        });
+
+        // 吹灭蜡烛
+        blowCandlesBtn.addEventListener('click', function() {
+            const candles = document.querySelectorAll('.candle');
+            candlesLit = false;
+
+            candles.forEach(candle => {
+                candle.classList.add('blown');
+            });
+
+            // 播放吹蜡烛音效
+            if (musicPlaying) {
+                const blow = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-wind-whistling-1483.mp3');
+                blow.volume = 0.5;
+                blow.play();
+            }
+
+            // 显示许愿消息
+            cakeMessage.textContent = "再祝你愿望一定实现哈！";
+
+            updateWishCount();
+            showMessage("蜡烛已吹灭，愿望已收到！", 3000);
+        });
+
+        // 重新点燃蜡烛
+        relightCandlesBtn.addEventListener('click', function() {
+            const candles = document.querySelectorAll('.candle');
+            candlesLit = true;
+
+            candles.forEach(candle => {
+                candle.classList.remove('blown');
+            });
+
+            cakeMessage.textContent = "冯茜，许个愿望吧！";
+
+            updateWishCount();
+            showMessage("蜡烛已重新点燃！", 2000);
+        });
+
+        // 返回按钮
+        backBtn.addEventListener('click', function() {
+            page2.classList.remove('show');
+            page1.classList.remove('hide');
+
+            updateWishCount();
+            showMessage("欢迎回到祝福页面！", 2000);
+        });
+
+        // 蜡烛点击交互
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.candle')) {
+                const candle = e.target.closest('.candle');
+                candle.classList.toggle('blown');
+                candlesLit = !candle.classList.contains('blown');
+
+                // 播放点击音效
+                if (musicPlaying) {
+                    const clickSound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3');
+                    clickSound.volume = 0.3;
+                    clickSound.play();
+                }
+
+                updateWishCount();
+
+                if (candle.classList.contains('blown')) {
+                    showMessage("噗~ 蜡烛熄灭啦！", 1500);
+                } else {
+                    showMessage("蜡烛重新点燃啦！", 1500);
+                }
+            }
+        });
+
+        // 随机星空烟花（每隔一段时间自动绽放）
+        setInterval(() => {
+            if (Math.random() > 0.7 && document.hasFocus()) {
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight * 0.6 + 100;
+                createFirework(x, y);
+            }
+        }, 6000);
+
+        // 页面点击效果
+        document.addEventListener('click', function(e) {
+            if (e.target === page1 || e.target === page2 ||
+                e.target.closest('.page') || e.target.closest('.stars-background')) {
+                createParticles(e.clientX, e.clientY, 8, getRandomColor());
+            }
+        });
+
+        // ==================== 启动应用 ====================
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
